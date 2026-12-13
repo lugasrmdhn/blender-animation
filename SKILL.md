@@ -11,6 +11,17 @@ metadata:
 
 The execution model is in `blender-core` (its `references/bpy-patterns.md` has verified keyframe/driver snippets). Rigs are in `blender-character-rigging`.
 
+## House adaptation — how lugas works
+
+- Execute first, then report briefly in casual Indonesian. Never gate in-scope reversible work behind confirmation; ask only when an external fact is missing or a choice is consequential.
+- Anti-lalai: a deliverable is done only after the FINAL artifact itself is verified (opened / rendered / re-imported / measured). A log line or a sub-process claim is not evidence.
+- One task to completion before switching topics. Hand deliverables over by path in the report.
+- Never invent versions, prices, file paths or platform rules: check live, or state plainly that it's unverified.
+- Pick and combine whichever installed skills are optimal for the task without asking per skill; name the skills used in the report.
+- VM reality: Blender is NOT installed on this VM yet (lugas plans to rent a GPU). Treat local Blender execution as unavailable: prepare scripts/specs that are ready to run on the external/GPU machine, validate everything that can be validated without Blender, and state plainly what still needs a real Blender run. Scratch and render output go under `~/workspace`, never `/tmp` (512 MB tmpfs). One render at a time (1.5 shared CPU, 6 GB RAM, no GPU).
+- PATEN: lugas's project rule files override this skill on conflict. Flag the conflict to lugas instead of silently following the skill.
+- An animation isn't done when the keys exist — it's done when the baked/exported clip has been checked (loop_check numbers plus a playblast or re-import). If Blender can't run here, deliver the bake/retarget scripts and mark the clip unverified.
+
 ## 5.x data model (what changed)
 - An **Action** holds **slots** (one per animated ID) and **layers → strips → channelbags → F-curves**. A single action can animate several objects (e.g. a rig and its camera) through different slots.
 - Assign: `ob.animation_data.action = act`, then make sure `ob.animation_data.action_slot` is set (picked automatically when a suitable slot exists; otherwise `act.slots.new(id_type="OBJECT", name=ob.name)`).
@@ -30,6 +41,7 @@ The execution model is in `blender-core` (its `references/bpy-patterns.md` has v
 - **FPS**: author at 30 (or 24) and let engines resample. Set `scene.render.fps` before importing mocap.
 - **Root motion**: the root bone carries the translation (and yaw). The hips keep the bob/sway. `scripts/bake_action.py --root-motion xy` moves the hips' ground motion to the root. In-place clips: the root stays at the origin.
 - **Additive/overlay** clips (aim offsets, breathing) are exported as normal clips and marked additive in the engine.
+- **Verify the final clip, not the keys**: after baking/export, re-import the file (or read the GLB summary via `blender-export-pipelines`) and confirm clip count, frame range, and that `loop_check.py` reports no pops on the exported action. A clip that exists only as unbaked keys is not delivered.
 - Keep the bone transform channels the engine expects. **Don't animate bone scale** unless the engine supports it (Roblox and many mobile pipelines don't).
 
 ## Bake control rig → export skeleton
